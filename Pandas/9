@@ -1,0 +1,7 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+students = data[["student_id","student_name","grade","class_letter","city"]].drop_duplicates(subset=["student_id"])
+enrollments = data[["student_id","course","level","status","average_score","hours_spent","attempts"]]
+merged = enrollments.merge(students, how="left", on="student_id")
+print(len(enrollments), len(merged))
+print(len(enrollments)==len(merged))

@@ -1,0 +1,12 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+course_report = data.groupby("course").agg(
+    records=("student_id", "size"),
+    students=("student_id", "nunique"),
+    mean_score=("average_score", "mean"),
+    mean_hours=("hours_spent", "mean"),
+    mean_attempts=("attempts", "mean")
+)
+course_report = course_report.sort_values("mean_score",ascending=False)
+print(course_report.head(3))
+print(data.groupby(["course", "status"]).size())

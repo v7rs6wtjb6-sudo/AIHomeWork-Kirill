@@ -1,0 +1,11 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+data["start_date"] = pd.to_datetime(data["start_date"])
+data["end_date"] = pd.to_datetime(data["end_date"])
+data["start_month"] = data["start_date"].dt.month
+data["start_weekday"] = data["start_date"].dt.dayofweek
+duration = data["end_date"] - data["start_date"]
+data["course_duration_days"] = duration.dt.days
+print(data.groupby("start_month")["average_score"].mean())
+completed = data[data["status"]== "completed"]
+print(completed["course_duration_days"].mean())

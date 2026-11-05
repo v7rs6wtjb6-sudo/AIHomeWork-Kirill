@@ -1,0 +1,7 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+scores_wide = data.pivot_table(index="student_id", columns="course", values="average_score", aggfunc="mean")
+print(scores_wide.head(10))
+courses_count= scores_wide.notna().sum(axis=1)
+active_students = courses_count[courses_count>= 3]
+print(active_students)

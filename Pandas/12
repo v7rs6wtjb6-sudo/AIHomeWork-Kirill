@@ -1,0 +1,10 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+ml_data = data[["grade","course","level","lessons_completed","total_lessons","hours_spent","attempts","start_month","start_weekday","average_score"]].copy()
+ml_data = ml_data.dropna(subset=["average_score"])
+print(ml_data.shape)
+print(ml_data.dtypes)
+print(ml_data.isna().sum())
+print(ml_data["average_score"].isna().sum())
+ml_data.to_csv("ml_data.csv", index=False)
+print(ml_data.head())

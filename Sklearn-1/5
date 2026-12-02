@@ -1,0 +1,31 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.metrics import accuracy_score
+df = pd.read_csv("school_progress.csv")
+X = df[["grade", "attempts", "hours_spent"]]
+y = df["status"]
+splitter = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42)
+train_idx, test_idx = next(splitter.split(X, y, groups=df["student_id"]))
+X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+results = []
+for depth in [1, 3, 5]:
+    model = DecisionTreeClassifier(max_depth=depth, random_state=42)
+    model.fit(X_train, y_train)
+    train_acc = accuracy_score(y_train, model.predict(X_train))
+    test_acc = accuracy_score(y_test, model.predict(X_test))
+    results.append({"max_depth": depth, "train_accuracy": train_acc, "test_accuracy": test_acc})
+
+results_df = pd.DataFrame(results)
+print(results_df)
+plt.figure(figsize=(8, 5))
+plt.plot(results_df["max_depth"], results_df["train_accuracy"], marker="o", label="train")
+plt.plot(results_df["max_depth"], results_df["test_accuracy"], marker="o", label="test")
+plt.title("Accuracy дерева в зависимости от max_depth")
+plt.xlabel("max_depth")
+plt.ylabel("accuracy")
+plt.grid(True)
+plt.legend()
+plt.show()

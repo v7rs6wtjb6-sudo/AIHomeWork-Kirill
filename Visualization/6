@@ -1,0 +1,20 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+
+# Вариант 1: hue="level" (лучше, понятней)
+plt.figure(figsize=(10, 6))
+sns.scatterplot(data=data, x="hours_spent", y="average_score", hue="level")
+plt.title("hours_spent vs average_score (hue=level)")
+plt.xlabel("hours_spent")
+plt.ylabel("average_score")
+plt.show()
+
+# Вариант 2: hue="level" + style="status"
+plt.figure(figsize=(10, 6))
+sns.scatterplot(data=data, x="hours_spent", y="average_score", hue="level", style="status")
+plt.title("hours_spent vs average_score (hue=level, style=status)")
+plt.xlabel("hours_spent")
+plt.ylabel("average_score")
+plt.show()

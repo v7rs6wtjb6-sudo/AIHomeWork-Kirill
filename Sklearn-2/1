@@ -1,0 +1,12 @@
+import pandas as pd
+df = pd.read_csv("school_progress.csv")
+X = df[["grade", "attempts", "average_score", "course", "city", "clubs"]]
+y = df["status"]
+print("Типы столбцов:")
+print(X.dtypes)
+print()
+print("Пропуски по признакам:")
+print(X.isna().sum())
+print()
+for col in ["course", "city", "clubs"]:
+    print(col, "уникальных (без пропусков):", X[col].nunique(dropna=True))

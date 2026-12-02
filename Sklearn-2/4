@@ -1,0 +1,44 @@
+import pandas as pd
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+df = pd.read_csv("school_progress.csv")
+X = df[["grade", "attempts", "average_score", "course", "city", "clubs"]]
+y = df["status"]
+splitter = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42)
+train_idx, test_idx = next(splitter.split(X, y, groups=df["student_id"]))
+X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+num_features = ["grade", "attempts", "average_score"]
+cat_features = ["course", "city", "clubs"]
+
+num_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+])
+
+cat_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="constant", fill_value="не указано")),
+    ("encoder", OneHotEncoder(handle_unknown="ignore")),
+])
+
+preprocessor = ColumnTransformer([
+    ("num", num_pipeline, num_features),
+    ("cat", cat_pipeline, cat_features),
+])
+
+model = Pipeline([
+    ("preprocessor", preprocessor),
+    ("classifier", DecisionTreeClassifier(max_depth=3, random_state=42)),
+])
+
+model.fit(X_train, y_train)
+predictions = model.predict(X_test)
+print("accuracy:", accuracy_score(y_test, predictions))
+print("Признаков до предобработки:", X_train.shape[1])
+X_train_prepared = preprocessor.fit_transform(X_train)
+print("Признаков после предобработки:", X_train_prepared.shape[1])

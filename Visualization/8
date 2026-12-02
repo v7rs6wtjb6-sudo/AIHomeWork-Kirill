@@ -1,0 +1,22 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+levels = ["basic", "intermediate", "advanced"]
+data_levels = data[data["level"].isin(levels)]
+
+# Вариант 1: средний average_score по level
+plt.figure(figsize=(8, 5))
+sns.barplot(data=data_levels, x="level", y="average_score", order=levels)
+plt.title("Средний average_score по level")
+plt.xlabel("level")
+plt.ylabel("Средний average_score")
+plt.show()
+
+# Вариант 2: с разделением по status (усложняет)
+plt.figure(figsize=(8, 5))
+sns.barplot(data=data_levels, x="level", y="average_score", hue="status", order=levels)
+plt.title("Средний average_score по level с разделением по status")
+plt.xlabel("level")
+plt.ylabel("Средний average_score")
+plt.show()

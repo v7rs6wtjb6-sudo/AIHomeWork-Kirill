@@ -1,0 +1,20 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+
+# Вариант 1: количество по status
+plt.figure(figsize=(8, 5))
+sns.countplot(data=data, x="status")
+plt.title("Количество записей по статусу")
+plt.xlabel("status")
+plt.ylabel("Количество")
+plt.show()
+
+# Вариант 2: status + hue="level"
+plt.figure(figsize=(8, 5))
+sns.countplot(data=data, x="status", hue="level")
+plt.title("Количество записей по статусу с разделением по level")
+plt.xlabel("status")
+plt.ylabel("Количество")
+plt.show()

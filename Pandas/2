@@ -1,0 +1,10 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+scores = data["average_score"]
+print("mean:", scores.mean())
+print("median:", scores.median())
+print("min:", scores.min())
+print("max:", scores.max())
+print("пропусков:", scores.isna().sum())
+print(scores.nlargest(5))
+print("балл >= 80:", (scores >= 80).sum())

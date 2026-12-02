@@ -1,0 +1,24 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+data["start_date"] = pd.to_datetime(data["start_date"])
+data["start_month"] = data["start_date"].dt.to_period("M").astype(str)
+
+# Вариант 1: общая динамика
+plt.figure(figsize=(12, 5))
+sns.lineplot(data=data, x="start_month", y="average_score")
+plt.title("Средний average_score по месяцам старта")
+plt.xlabel("start_month")
+plt.ylabel("average_score")
+plt.xticks(rotation=45)
+plt.show()
+
+# Вариант 2: отдельные линии для level
+plt.figure(figsize=(12, 5))
+sns.lineplot(data=data, x="start_month", y="average_score", hue="level")
+plt.title("Средний average_score по месяцам старта (по level)")
+plt.xlabel("start_month")
+plt.ylabel("average_score")
+plt.xticks(rotation=45)
+plt.show()

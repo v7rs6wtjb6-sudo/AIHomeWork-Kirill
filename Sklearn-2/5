@@ -1,0 +1,72 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+df = pd.read_csv("school_progress.csv")
+X = df[["grade", "attempts", "average_score", "course", "city", "clubs"]]
+y = df["status"]
+splitter = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42)
+train_idx, test_idx = next(splitter.split(X, y, groups=df["student_id"]))
+X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+num_features = ["grade", "attempts", "average_score"]
+cat_features = ["course", "city", "clubs"]
+
+# Модель A: только числовые
+num_pipeline_a = Pipeline([("imputer", SimpleImputer(strategy="median"))])
+prep_a = ColumnTransformer([("num", num_pipeline_a, num_features)])
+model_a = Pipeline([
+    ("preprocessor", prep_a),
+    ("classifier", DecisionTreeClassifier(max_depth=3, random_state=42)),
+])
+model_a.fit(X_train, y_train)
+acc_a_train = accuracy_score(y_train, model_a.predict(X_train))
+acc_a_test = accuracy_score(y_test, model_a.predict(X_test))
+
+# Модель B: числовые + категориальные со StandardScaler
+num_pipeline_b = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+])
+cat_pipeline_b = Pipeline([
+    ("imputer", SimpleImputer(strategy="constant", fill_value="не указано")),
+    ("encoder", OneHotEncoder(handle_unknown="ignore")),
+])
+prep_b = ColumnTransformer([
+    ("num", num_pipeline_b, num_features),
+    ("cat", cat_pipeline_b, cat_features),
+])
+model_b = Pipeline([
+    ("preprocessor", prep_b),
+    ("classifier", DecisionTreeClassifier(max_depth=3, random_state=42)),
+])
+model_b.fit(X_train, y_train)
+acc_b_train = accuracy_score(y_train, model_b.predict(X_train))
+acc_b_test = accuracy_score(y_test, model_b.predict(X_test))
+
+# Модель B без StandardScaler
+num_pipeline_b2 = Pipeline([("imputer", SimpleImputer(strategy="median"))])
+prep_b2 = ColumnTransformer([
+    ("num", num_pipeline_b2, num_features),
+    ("cat", cat_pipeline_b, cat_features),
+])
+model_b2 = Pipeline([
+    ("preprocessor", prep_b2),
+    ("classifier", DecisionTreeClassifier(max_depth=3, random_state=42)),
+])
+model_b2.fit(X_train, y_train)
+acc_b2_train = accuracy_score(y_train, model_b2.predict(X_train))
+acc_b2_test = accuracy_score(y_test, model_b2.predict(X_test))
+
+print(pd.DataFrame({"model": ["A (num)", "B (num+cat)", "B без scaler"], "train_accuracy": [acc_a_train, acc_b_train, acc_b2_train], "test_accuracy": [acc_a_test, acc_b_test, acc_b2_test],}))
+plt.figure(figsize=(8, 5))
+plt.bar(["A (num)", "B (num+cat)", "B без scaler"], [acc_a_test, acc_b_test, acc_b2_test])
+plt.title("Test accuracy трёх вариантов")
+plt.xlabel("Вариант")
+plt.ylabel("accuracy")
+plt.show()

@@ -1,0 +1,6 @@
+import pandas as pd
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+print(data.head())
+print("shape:", data.shape)
+print(data.dtypes)
+print(data.isna().sum())

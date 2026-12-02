@@ -1,0 +1,14 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = pd.read_csv("school_progress.csv", index_col="enrollment_id")
+subset = data[["average_score", "hours_spent", "lessons_completed", "attempts", "level"]]
+subset = subset.dropna(subset=["average_score", "hours_spent", "lessons_completed", "attempts"])
+
+# Вариант 1: pairplot без hue (общий обзор попарных связей)
+sns.pairplot(data=subset, vars=["average_score", "hours_spent", "lessons_completed", "attempts"])
+plt.show()
+
+# Вариант 2: pairplot с hue="level"
+sns.pairplot(data=subset, vars=["average_score", "hours_spent", "lessons_completed", "attempts"], hue="level")
+plt.show()
